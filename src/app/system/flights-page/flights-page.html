@@ -1,0 +1,133 @@
+<!-- Форма оформления билета -->
+<div class="card p-3 p-md-4 mb-4" *ngIf="selectedFlight">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+    <h5 class="mb-0 text-info">
+      Оформление билета: {{ selectedFlight.from }} → {{ selectedFlight.to }} (Рейс {{ selectedFlight.flightNumber }})
+    </h5>
+    <span class="text-body-secondary small">Вылет туда: <strong class="text-white">{{ selectedFlight.date }}</strong></span>
+  </div>
+
+  <!-- Переключатель Туда / Туда и обратно -->
+  <div class="mb-3 d-flex flex-wrap align-items-center gap-4 avia-box p-3">
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="tripTypeRadio" id="oneWay" value="one-way" [(ngModel)]="tripType">
+      <label class="form-check-label fw-semibold" for="oneWay">Только туда</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="tripTypeRadio" id="roundTrip" value="round-trip" [(ngModel)]="tripType">
+      <label class="form-check-label fw-semibold" for="roundTrip">Туда и обратно</label>
+    </div>
+
+    <div class="ms-auto d-flex align-items-center gap-2" *ngIf="tripType === 'round-trip'">
+      <label class="form-label mb-0 small fw-semibold text-info">Дата обратно *:</label>
+      <input type="date" class="form-control form-control-sm" style="width: 160px;"
+             [(ngModel)]="returnDate" [min]="selectedFlight.date">
+    </div>
+  </div>
+
+  <form #bookingForm="ngForm" (ngSubmit)="onBookSubmit(bookingForm)">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">ФИО пассажира *</label>
+        <input type="text" name="passengerName" ngModel required class="form-control" #pName="ngModel" placeholder="Иванов Иван Иванович">
+        <small class="text-danger" *ngIf="pName.invalid && pName.touched">Укажите ФИО пассажира</small>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">Серия и номер паспорта *</label>
+        <input type="text" name="passport" ngModel required minlength="6" class="form-control" #pPass="ngModel" placeholder="2215 123456">
+        <small class="text-danger" *ngIf="pPass.invalid && pPass.touched">Введите корректный паспорт</small>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Класс обслуживания</label>
+        <select name="seatClass" [(ngModel)]="selectedSeatClass" class="form-select">
+          <option *ngFor="let c of seatClasses" [value]="c">
+            {{ c }} {{ c === 'Бизнес' ? '(× 1.8)' : '' }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Промокод (попробуйте NGTU10)</label>
+        <input type="text" name="promo" [(ngModel)]="promoCode" class="form-control" placeholder="NGTU10">
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check mb-2">
+          <input type="checkbox" name="baggage" [(ngModel)]="hasBaggage" class="form-check-input" id="bagCheck">
+          <label class="form-check-label" for="bagCheck">Добавить багаж (+2 500 ₽)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="fs-5">
+        Итого к оплате (со сбором): <strong class="text-success">{{ getFinalPrice() | rubCurrency }}</strong>
+      </div>
+      <div>
+        <button type="button" class="btn btn-outline-secondary me-2" (click)="selectedFlight = null">Отмена</button>
+        <button type="submit" class="btn btn-primary px-4" [disabled]="bookingForm.invalid">Подтвердить бронь</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Карточка поиска и таблицы рейсов -->
+<div class="card p-3 p-md-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="mb-0">Доступные авиарейсы</h4>
+    <span class="badge avia-box text-light fw-normal py-2 px-3">Средняя цена: {{ averagePrice | rubCurrency }}</span>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+  <div *ngIf="statusMessage" class="alert alert-success">{{ statusMessage }}</div>
+
+  <!-- Компактная панель фильтрации и сортировки -->
+  <div class="row g-2 mb-3">
+    <div class="col-md-3">
+      <input type="text" class="form-control" placeholder="Откуда (город)" [(ngModel)]="searchFrom" (input)="applyFilters()">
+    </div>
+    <div class="col-md-3">
+      <input type="text" class="form-control" placeholder="Куда (город)" [(ngModel)]="searchTo" (input)="applyFilters()">
+    </div>
+    <div class="col-md-3">
+      <input type="date" class="form-control" [(ngModel)]="searchDate" (change)="applyFilters()">
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="button" class="btn btn-outline-secondary w-100" (click)="toggleSort()">
+        Цена {{ sortAsc ? '↑' : '↓' }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary" (click)="resetFilters()" title="Сбросить фильтры">✕</button>
+    </div>
+  </div>
+
+  <div *ngIf="filteredFlights.length === 0" class="alert alert-secondary text-center">
+    По заданным параметрам рейсов не найдено.
+  </div>
+
+  <div class="table-responsive" *ngIf="filteredFlights.length > 0">
+    <table class="table table-hover align-middle mb-0 mobile-cards">
+      <thead>
+      <tr>
+        <th>Рейс</th>
+        <th>Маршрут</th>
+        <th>Дата вылета</th>
+        <th>Цена</th>
+        <th>Мест</th>
+        <th>Действия</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let flight of filteredFlights">
+        <td data-label="Рейс" class="fw-bold text-info">{{ flight.flightNumber }}</td>
+        <td data-label="Маршрут">{{ flight.from }} → {{ flight.to }}</td>
+        <td data-label="Дата вылета">{{ flight.date }} в {{ flight.time }}</td>
+        <td data-label="Цена" class="fw-bold">{{ flight.price | rubCurrency }}</td>
+        <td data-label="Свободно мест">{{ flight.seats }}</td>
+        <td class="mobile-actions">
+          <a [routerLink]="['/system', 'flight', flight.id]" class="btn btn-sm btn-outline-primary me-2">Подробнее</a>
+          <button type="button" class="btn btn-sm btn-primary" (click)="selectFlight(flight)">Купить</button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+

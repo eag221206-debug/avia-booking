@@ -1,0 +1,103 @@
+<div class="card p-4 mb-4">
+  <h4 class="mb-3">⚙️ Админ-панель: Управление авиарейсами</h4>
+
+  <div *ngIf="message" class="alert alert-success">{{ message }}</div>
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <!-- Блок редактирования рейса -->
+  <div class="avia-box p-3 border-warning mb-4" *ngIf="editingFlight">
+    <h6 class="mb-3 text-warning">✏️ Редактирование рейса {{ editingFlight.flightNumber }}</h6>
+    <div class="row g-2">
+      <div class="col-md-2">
+        <label class="small text-body-secondary">№ рейса</label>
+        <input type="text" class="form-control" [(ngModel)]="editingFlight.flightNumber">
+      </div>
+      <div class="col-md-2">
+        <label class="small text-body-secondary">Откуда</label>
+        <input type="text" class="form-control" [(ngModel)]="editingFlight.from">
+      </div>
+      <div class="col-md-2">
+        <label class="small text-body-secondary">Куда</label>
+        <input type="text" class="form-control" [(ngModel)]="editingFlight.to">
+      </div>
+      <div class="col-md-2">
+        <label class="small text-body-secondary">Дата</label>
+        <input type="date" class="form-control" [(ngModel)]="editingFlight.date">
+      </div>
+      <div class="col-md-1">
+        <label class="small text-body-secondary">Время</label>
+        <input type="time" class="form-control" [(ngModel)]="editingFlight.time">
+      </div>
+      <div class="col-md-2">
+        <label class="small text-body-secondary">Цена (₽)</label>
+        <input type="number" class="form-control" [(ngModel)]="editingFlight.price">
+      </div>
+      <div class="col-md-1">
+        <label class="small text-body-secondary">Мест</label>
+        <input type="number" class="form-control" [(ngModel)]="editingFlight.seats">
+      </div>
+      <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="editingFlight = null">Отмена</button>
+        <button type="button" class="btn btn-success btn-sm" (click)="saveEdit()">Сохранить изменения</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Форма добавления нового рейса -->
+  <form #flightForm="ngForm" (ngSubmit)="onAddFlight(flightForm)" class="row g-2 mb-4 avia-box p-3">
+    <h6 class="mb-2">Добавить новый рейс</h6>
+    <div class="col-md-2">
+      <input type="text" name="flightNumber" ngModel required class="form-control" placeholder="№ (SU-501)">
+    </div>
+    <div class="col-md-2">
+      <input type="text" name="from" ngModel required class="form-control" placeholder="Откуда">
+    </div>
+    <div class="col-md-2">
+      <input type="text" name="to" ngModel required class="form-control" placeholder="Куда">
+    </div>
+    <div class="col-md-2">
+      <input type="date" name="date" ngModel required class="form-control">
+    </div>
+    <div class="col-md-1">
+      <input type="time" name="time" ngModel required class="form-control">
+    </div>
+    <div class="col-md-2">
+      <input type="number" name="price" ngModel required min="500" class="form-control" placeholder="Цена ₽">
+    </div>
+    <div class="col-md-1">
+      <input type="number" name="seats" ngModel required min="1" class="form-control" placeholder="Мест">
+    </div>
+    <div class="col-12 text-end mt-2">
+      <button type="submit" class="btn btn-primary btn-sm" [disabled]="flightForm.invalid">+ Добавить рейс</button>
+    </div>
+  </form>
+
+  <!-- Таблица рейсов -->
+  <div class="table-responsive">
+    <table class="table table-striped align-middle mb-0 mobile-cards">
+      <thead>
+      <tr>
+        <th>Рейс</th>
+        <th>Направление</th>
+        <th>Дата / Время</th>
+        <th>Цена</th>
+        <th>Места</th>
+        <th>Управление</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let f of flights">
+        <td data-label="Рейс"><strong>{{ f.flightNumber }}</strong></td>
+        <td data-label="Направление">{{ f.from }} → {{ f.to }}</td>
+        <td data-label="Дата / Время">{{ f.date }} {{ f.time }}</td>
+        <td data-label="Цена">{{ f.price | rubCurrency }}</td>
+        <td data-label="Свободно мест">{{ f.seats }}</td>
+        <td class="mobile-actions">
+          <button type="button" class="btn btn-sm btn-outline-warning me-2" (click)="startEdit(f)">Изменить</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteFlight(f.id)">Удалить</button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

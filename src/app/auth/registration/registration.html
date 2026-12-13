@@ -1,0 +1,39 @@
+<!-- registration.html -->
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input type="email" class="form-control" formControlName="email" placeholder="Введите email">
+    <div class="text-danger small" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+      <span *ngIf="form.get('email')?.errors?.['required']">Email обязателен.</span>
+      <span *ngIf="form.get('email')?.errors?.['email']">Некорректный формат email.</span>
+      <span *ngIf="form.get('email')?.errors?.['forbiddenEmail']">Этот email уже зарегистрирован!</span>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Пароль</label>
+    <input type="password" class="form-control" formControlName="password" placeholder="Минимум 6 символов">
+    <div class="text-danger small" *ngIf="form.get('password')?.invalid && form.get('password')?.touched">
+      Пароль должен содержать минимум 6 символов.
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">ФИО пассажира</label>
+    <input type="text" class="form-control" formControlName="name" placeholder="Иван Иванов">
+    <div class="text-danger small" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
+      Введите ваше имя.
+    </div>
+  </div>
+
+  <div class="form-check mb-3">
+    <input type="checkbox" class="form-check-input" id="agree" formControlName="agree">
+    <label class="form-check-label small" for="agree">Согласен с правилами авиаперевозок</label>
+  </div>
+
+  <button type="submit" class="btn btn-success w-100" [disabled]="form.invalid">Зарегистрироваться</button>
+
+  <p class="text-center mt-3 mb-0 small">
+    Уже есть аккаунт? <a routerLink="/login">Войти</a>
+  </p>
+</form>

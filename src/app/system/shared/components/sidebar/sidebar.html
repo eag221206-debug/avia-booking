@@ -1,0 +1,24 @@
+<div class="avia-nav-panel shadow-sm p-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <ul class="nav nav-pills flex-wrap gap-2">
+    <li class="nav-item">
+      <a [routerLink]="['/system', 'flights']" routerLinkActive="active" class="nav-link fw-semibold px-3 py-2">
+        🔍 Поиск и покупка билетов
+      </a>
+    </li>
+
+    <li class="nav-item">
+      <a [routerLink]="['/system', 'my-bookings']" routerLinkActive="active" class="nav-link fw-semibold px-3 py-2">
+        🎫 Мои бронирования
+      </a>
+    </li>
+
+    <li class="nav-item" *ngIf="authService.isAdmin()">
+      <a [routerLink]="['/system', 'admin']" routerLinkActive="active"
+         class="nav-link nav-link-admin fw-semibold px-3 py-2">
+        ⚙️ Админ-панель
+      </a>
+    </li>
+  </ul>
+
+
+</div>

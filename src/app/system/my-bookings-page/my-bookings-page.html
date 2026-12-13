@@ -1,0 +1,71 @@
+<div class="card p-4">
+  <h4 class="mb-3">Мои забронированные билеты</h4>
+  <div *ngIf="message" class="alert alert-info">{{ message }}</div>
+
+  <div *ngIf="bookings.length === 0" class="text-body-secondary">У вас пока нет активных бронирований.</div>
+
+  <div class="table-responsive" *ngIf="bookings.length > 0">
+    <table class="table table-hover align-middle mb-0 mobile-cards">
+      <thead>
+      <tr>
+        <th>Бронь</th>
+        <th>Рейс</th>
+        <th>Тип билета</th>
+        <th>Обратно</th>
+        <th>Пассажир</th>
+        <th>Класс / Место</th>
+        <th>Стоимость</th>
+        <th>Действия</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let b of bookings">
+        <td data-label="Бронь">#{{ b.id }}</td>
+        <td data-label="Рейс">Рейс №{{ b.flightId }}</td>
+        <td data-label="Тип билета"><span class="badge avia-box text-info">{{ b.tripType || 'В одну сторону' }}</span></td>
+        <td data-label="Обратно">{{ b.returnDate || '—' }}</td>
+        <td data-label="Пассажир">
+          <div>{{ b.passengerName }}</div>
+          <small class="text-body-secondary">Паспорт: {{ b.passport }}</small>
+        </td>
+        <td data-label="Класс / Место">
+          <div>{{ b.seatClass }}</div>
+          <small class="text-info fw-semibold">{{ b.seatPosition || 'Без выбора (любое)' }}</small>
+        </td>
+        <td data-label="Стоимость" class="fw-bold">{{ b.totalPrice ? (b.totalPrice | rubCurrency) : 'Оплачено' }}</td>
+        <td class="mobile-actions">
+          <button class="btn btn-sm btn-outline-primary me-1" (click)="startEdit(b)">Изменить</button>
+          <button class="btn btn-sm btn-outline-danger" (click)="cancelBooking(b.id)">Отменить</button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="avia-box p-3 mt-3" *ngIf="editingBooking">
+    <h6>Редактирование данных брони #{{ editingBooking.id }}</h6>
+    <div class="row g-2">
+      <div class="col-md-4">
+        <label class="small text-body-secondary">ФИО пассажира</label>
+        <input type="text" class="form-control" [(ngModel)]="editingBooking.passengerName" placeholder="ФИО">
+      </div>
+      <div class="col-md-3">
+        <label class="small text-body-secondary">Паспорт</label>
+        <input type="text" class="form-control" [(ngModel)]="editingBooking.passport" placeholder="Паспорт">
+      </div>
+      <div class="col-md-3">
+        <label class="small text-body-secondary">Расположение места</label>
+        <select class="form-select" [(ngModel)]="editingBooking.seatPosition">
+          <option value="Без выбора (любое)">Без выбора (любое)</option>
+          <option value="У окна">У окна</option>
+          <option value="Посередине">Посередине</option>
+          <option value="У прохода">У прохода</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end gap-1">
+        <button class="btn btn-primary btn-sm" (click)="saveEdit()">OK</button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="editingBooking = null">Отмена</button>
+      </div>
+    </div>
+  </div>
+</div>

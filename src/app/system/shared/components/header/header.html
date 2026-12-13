@@ -1,0 +1,29 @@
+<nav class="navbar navbar-dark avia-navbar px-3 px-md-4 py-3 shadow-sm">
+  <div class="container-fluid px-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex align-items-center flex-wrap gap-3">
+      <a class="navbar-brand fw-bold fs-4 me-0 d-flex align-items-center gap-2" [routerLink]="['/system', 'flights']">
+        <span>✈️</span>
+        <span>AviaBooking</span>
+      </a>
+      <span class="badge avia-box text-light fw-normal px-3 py-2 rounded-pill">
+        Дата: {{ date | date: 'dd.MM.yyyy' }}
+      </span>
+    </div>
+
+    <div class="dropdown ms-auto" appDropdown #dd="appDropdown">
+      <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-flex align-items-center gap-2 px-3 py-2"
+              type="button" style="max-width: 260px;">
+        <span class="fw-semibold text-truncate">{{ user?.name || 'Пользователь' }}</span>
+        <span *ngIf="user?.role === 'admin'" class="badge bg-warning text-dark">Admin</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end rounded-3 mt-2" [class.show]="dd.isOpen">
+        <li><a class="dropdown-item py-2" [routerLink]="['/system', 'my-bookings']">Мои билеты</a></li>
+        <li *ngIf="user?.role === 'admin'">
+          <a class="dropdown-item py-2" [routerLink]="['/system', 'admin']">Админ-панель</a>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li><button class="dropdown-item text-danger py-2" (click)="onLogout()">Выйти</button></li>
+      </ul>
+    </div>
+  </div>
+</nav>
