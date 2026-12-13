@@ -1,10 +1,9 @@
 import { NestFactory } from '@nestjs/core';
-import { spawn } from 'child_process';
 import { existsSync } from 'fs';
-import { dirname, join } from 'path';
+import { join } from 'path';
 import { AppModule } from './app.module';
 
-function startJsonServer() {
+function startEmbeddedJsonServer() {
   const candidates = [
     join(__dirname, '..', 'data', 'db.json'),
     join(__dirname, '..', '..', 'db.json'),
@@ -12,26 +11,27 @@ function startJsonServer() {
     join(process.cwd(), 'db.json'),
   ];
   const dbPath = candidates.find((p) => existsSync(p)) ?? candidates[0];
-  console.log('Запуск json-server с базой:', dbPath);
+  console.log('Встроенный json-server запускается с базой:', dbPath);
 
-  const pkgPath = require.resolve('json-server/package.json');
-  const pkg = require(pkgPath);
-  const binRel = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin['json-server'];
-  const jsonServerScript = join(dirname(pkgPath), binRel);
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const jsonServer = require('json-server');
+    const server = jsonServer.create();
+    const router = jsonServer.router(dbPath);
+    const middlewares = jsonServer.defaults();
 
-  const child = spawn(
-    process.execPath,
-    [jsonServerScript, dbPath, '--port', '3001', '--host', '127.0.0.1'],
-    { stdio: 'inherit' },
-  );
-
-  child.on('error', (err) => {
-    console.error('Ошибка запуска json-server:', err);
-  });
+    server.use(middlewares);
+    server.use(router);
+    server.listen(3001, '127.0.0.1', () => {
+      console.log('json-server слушает http://127.0.0.1:3001');
+    });
+  } catch (err) {
+    console.error('Ошибка встроенного json-server:', err);
+  }
 }
 
 async function bootstrap() {
-  startJsonServer();
+  startEmbeddedJsonServer();
 
   const app = await NestFactory.create(AppModule);
 
